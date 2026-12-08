@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portafolio de Servicios Tecnológicos | UNMdP - CONICET</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); }
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-900 selection:text-white">
+
+  <!-- Barra superior institucional -->
+  <header class="bg-[#0B2545] text-white border-b border-blue-900/60 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-sky-300">
+          <span>UNMdP</span>
+          <span>•</span>
+          <span>CONICET</span>
+          <span>•</span>
+          <span>Secretaría de Vinculación y Transferencia Tecnológica</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">
+          Portafolio de Servicios Tecnológicos de Alta Complejidad
+        </h1>
+      </div>
+      <div class="flex items-center gap-2.5 self-start sm:self-center">
+        <button onclick="openPackageModal()" class="relative inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow transition">
+          <span>💼 Armar Consulta Técnica</span>
+          <span id="pkg-badge" class="bg-slate-950 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero / Presentación -->
+  <section class="bg-gradient-to-br from-[#0B2545] via-[#13315C] to-[#1D4E89] text-white py-10 sm:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <span class="inline-block bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+          Minería + Oil &amp; Gas • Capacidades Científico-Tecnológicas
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+          Soluciones tecnológicas para desafíos operativos complejos, integridad de activos y gestión ambiental
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed">
+          Articulamos grupos de investigación e institutos de doble dependencia (UNMdP – CONICET) con la industria energética y minera bajo acuerdos de confidencialidad, presupuestos ágiles y modalidades STAN o Convenios de Asistencia Técnica.
+        </p>
+      </div>
+
+      <!-- Buscador y Filtros -->
+      <div class="mt-7 bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/15">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Buscar por servicio, equipamiento o palabra clave (ej. corrosión, tritio, PAM, API 15HR, salmueras)..."
+              class="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-lg pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              oninput="renderServices()"
+            />
+            <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm font-bold">✕</button>
+          </div>
+        </div>
+
+        <!-- Botones de Categoría -->
+        <div id="category-filters" class="flex flex-wrap gap-2 mt-3.5">
+          <!-- Se renderizan por JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grilla de Servicios -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex items-center justify-between mb-5">
+      <p id="results-count" class="text-sm font-medium text-slate-600">Mostrando 13 servicios tecnológicos</p>
+      <p class="text-xs text-slate-500 hidden sm:block">Seleccioná uno o más servicios para consolidar tu consulta</p>
+    </div>
+
+    <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Tarjetas generadas dinámicamente -->
+    </div>
+
+    <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+      <p class="text-lg font-bold text-slate-800">No se encontraron servicios con ese criterio</p>
+      <p class="text-sm text-slate-500 mt-1">Probá con otra palabra clave o restablecé los filtros de categoría.</p>
+      <button onclick="resetAllFilters()" class="mt-4 bg-[#0B2545] text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-900">
+        Ver todos los servicios
+      </button>
+    </div>
+  </main>
+
+  <!-- Pie Institucional -->
+  <footer class="bg-slate-900 text-slate-300 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <p class="text-white font-bold text-base">Secretaría de Vinculación y Transferencia Tecnológica — UNMdP</p>
+        <p class="text-xs text-slate-400 mt-1">Acuerdos de confidencialidad desde el primer contacto • Gestión vía STAN / Fundación UNMdP</p>
+        <p class="text-xs text-slate-300 mt-2">
+          Contacto institucional: <strong class="text-white">Dr. Fernando Graña</strong> • Tel: <a href="https://wa.me/5492235251699" target="_blank" class="text-sky-400 hover:underline">+54 9 223 525 1699</a> • Correo: <a href="https://mail.google.com/mail/?view=cm&fs=1&to=svtt@mdp.edu.ar" target="_blank" class="text-sky-400 hover:underline">svtt@mdp.edu.ar</a>
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <button onclick="openPackageModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-lg transition">
+          💼 Enviar Consulta Consolidada
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Detalle del Servicio -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div id="detail-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Modal Paquete de Consulta Técnica -->
+  <div id="package-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="bg-[#0B2545] text-white px-6 py-4 flex items-center justify-between rounded-t-2xl">
+        <div>
+          <h3 class="text-lg font-extrabold">💼 Armar Paquete de Consulta Técnica</h3>
+          <p class="text-xs text-sky-200">Consolidá uno o más servicios para enviar a la SVTT — UNMdP</p>
+        </div>
+        <button onclick="closePackageModal()" class="text-slate-300 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Servicios Seleccionados (<span id="modal-pkg-count">0</span>)</span>
+            <button onclick="clearPackage()" class="text-xs text-rose-600 hover:underline font-semibold">Vaciar selección</button>
+          </div>
+          <div id="selected-services-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-600">🏢 Datos de tu Empresa / Contacto (Opcional para pre-completar el mensaje)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Empresa / Operadora</label>
+              <input id="client-company" type="text" placeholder="Ej. YPF, Shell, Minera..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre y Cargo</label>
+              <input id="client-name" type="text" placeholder="Ej. Ing. Juan Pérez - Integridad" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Breve descripción del desafío operativo o proyecto</label>
+            <textarea id="client-notes" rows="2" placeholder="Ej. Requerimos evaluación de corrosión en salmueras y monitoreo acústico offshore..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-900"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 mb-3">
+            <span>Destinatario: <strong>Dr. Fernando Graña</strong> (svtt@mdp.edu.ar | +54 9 223 525 1699)</span>
+            <button onclick="copyInquiryText()" id="copy-btn" class="text-blue-900 hover:underline font-semibold">📋 Copiar texto</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button onclick="sendViaGmail()" class="flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm py-3 px-3 rounded-xl shadow transition">
+              <span>✉️ Abrir en Gmail</span>
+            </button>
+            <button onclick="sendViaMailto()" class="flex items-center justify-center gap-2 bg-[#0B2545] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm py-3 px-3 rounded-xl shadow transition">
+              <span>📧 App de Correo</span>
+            </button>
+            <button onclick="sendViaWhatsApp()" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3 px-3 rounded-xl shadow transition">
+              <span>💬 Enviar WhatsApp</span>
+            </button>
+          </div>
+          <p id="action-feedback" class="hidden text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-2 mt-3"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'ALL', label: 'Todos (13)', color: 'bg-slate-800 text-white' },
+      { id: 'A', label: 'Cat. A • Recursos Hídricos e Isótopos', color: 'bg-cyan-700 text-white' },
+      { id: 'B', label: 'Cat. B • Materiales, Corrosión e Integridad', color: 'bg-amber-700 text-white' },
+      { id: 'C', label: 'Cat. C • Electrónica y Energía', color: 'bg-indigo-700 text-white' },
+      { id: 'D', label: 'Cat. D • Ciencia de Datos e IA', color: 'bg-purple-700 text-white' },
+      { id: 'E', label: 'Cat. E • Medio Ambiente Marino y Offshore', color: 'bg-teal-700 text-white' }
+    ];
+
+    const SERVICES = [
+      {
+        id: 'A.1',
+        category: 'A',
+        categoryName: 'Recursos Hídricos, Medio Ambiente e Hidrología Isotópica',
+        title: 'Análisis de Isótopos Estables y Tritio (3H) en Agua',
+        objective: 'Determinación cualitativa y cuantitativa de tritio ambiental en muestras hídricas para estudios de recarga de acuíferos, dinámica de aguas subterráneas y superficiales, y trazado ambiental.',
+        description: 'Medición de tritio ambiental en agua empleando tecnología de centelleo líquido de última generación, con opciones de enriquecimiento electrolítico previo para lograr alta sensibilidad según la precisión requerida por cada proyecto.',
+        target: 'Organismos gubernamentales de gestión hídrica, consultoras ambientales, empresas de minería, energía y saneamiento, e investigadores de ciencias de la Tierra.',
+        benefits: 'Modalidades según sensibilidad: Medición Directa 50 mL (± 8 UT, ~20 días); Enriquecimiento Electrolítico 250 mL (± 1 UT, ~45 días); Enriquecimiento Electrolítico 500 mL (± 0.5 UT, ~45 días).',
+        protocol: 'Enjuagar 3 veces con el agua a muestrear. Sin filtración ni preservación química. Evitar exposición al aire interior y congelación. Rotular con código, fecha, tipo de muestra y proyecto. Coordinar recepción previa.',
+        equipment: 'Línea de enriquecimiento electrolítico (nTEU) y Analizador de centelleo líquido HIDEX 300 SL.',
+        institute: 'Laboratorio de Hidrología Isotópica / Laboratorio de Tritio — IGCyC (CIC-PBA) e IIMyC (CONICET - UNMdP).'
+      },
+      {
+        id: 'A.2',
+        category: 'A',
+        categoryName: 'Recursos Hídricos, Medio Ambiente e Hidrología Isotópica',
+        title: 'Optimización Hídrica, Remediación y Autopsia de Membranas',
+        objective: 'Mitigar el estrés hídrico, optimizar los procesos de reutilización de efluentes, gestionar salmueras industriales y garantizar el cumplimiento de las normativas ambientales.',
+        description: 'Diagnóstico, diseño y evaluación de sistemas de tratamiento de aguas complejas. Incluye autopsia de membranas de ósmosis inversa para identificar causas de colmatación (fouling), procesos de oxidación avanzada y diseño de tratamientos biológicos.',
+        target: 'Empresas mineras, plantas petroquímicas, industrias de procesamiento químico pesado y prestadoras de servicios de agua y saneamiento.',
+        benefits: 'Reducción del consumo de agua fresca por tonelada procesada, extensión de la vida útil de membranas de filtración, continuidad operativa y minimización de riesgos ambientales.',
+        equipment: 'Cromatografía, Espectroscopia Infrarroja (FTIR), Espectroscopia Raman, reactores de oxidación avanzada y laboratorios de caracterización química.',
+        institute: 'Consorcio de laboratorios INTEMA - ICYTE (Facultad de Ingeniería, UNMdP - CONICET).'
+      },
+      {
+        id: 'B.1',
+        category: 'B',
+        categoryName: 'Ciencia de Materiales, Corrosión e Integridad Estructural',
+        title: 'Mitigación de Corrosión Extrema y Ensayos Químicos',
+        objective: 'Evaluar, predecir y prevenir la degradación acelerada de componentes metálicos y poliméricos expuestos a medios altamente agresivos.',
+        description: 'Evaluación del comportamiento físico-químico y de la integridad de materiales en contacto con salmueras de alta concentración, fluidos mineros y medios ácidos. Análisis metalográficos, fractografías, simulación de degradación acelerada, eficiencia de inhibidores y corrosión microbiológica (MIC).',
+        target: 'Industrias químicas, mineras (extracción de litio y procesamiento de minerales), sector hidrocarburífero (petróleo y gas) y generación de energía.',
+        benefits: 'Reducción de paradas no programadas en plantas concentradoras, lixiviación y circuitos SX-EW; extensión de vida útil de tanques, bombas, válvulas y cañerías.',
+        equipment: 'Microscopía Electrónica (SEM y TEM), Ensayos Electroquímicos, Evaluación Metalográfica, Difracción de Rayos X (DRX).',
+        institute: 'Instituto de Investigaciones en Ciencia y Tecnología de Materiales (INTEMA - UNMdP - CONICET).'
+      },
+      {
+        id: 'B.2',
+        category: 'B',
+        categoryName: 'Ciencia de Materiales, Corrosión e Integridad Estructural',
+        title: 'Optimización y Calificación de Sistemas de Conducción de Fluidos',
+        objective: 'Asegurar la integridad estructural y el óptimo desempeño de las redes de transporte de fluidos bajo presiones extremas y variaciones térmicas severas.',
+        description: 'Selección técnica de materiales, control de calidad y análisis de integridad en cañerías de materiales compuestos avanzados (GRE, ERFV, API 15HR). Ensayos mecánicos destructivos y no destructivos, pruebas hidráulicas instrumentadas y calificación bajo norma API 15HR.',
+        target: 'Operadoras de mineroductos, acueductos de impulsión a alta presión y transporte de hidrocarburos.',
+        benefits: 'Prevención de roturas catastróficas, continuidad de bombeo, mitigación de contaminación de suelos y optimización de inversión en infraestructura (CAPEX).',
+        equipment: 'Banco de ensayos hidráulicos, Ensayos Mecánicos y Extensometría, Análisis Dinámico Mecánico (DMA), Termogravimetría (TGA).',
+        institute: 'INTEMA (UNMdP - CONICET).'
+      },
+      {
+        id: 'B.3',
+        category: 'B',
+        categoryName: 'Ciencia de Materiales, Corrosión e Integridad Estructural',
+        title: 'Control del Desgaste Mecánico (Tribología Industrial)',
+        objective: 'Minimizar la degradación física por fricción y abrasión severa de componentes críticos expuestos a cargas de trabajo pesadas.',
+        description: 'Estudios tribológicos y de fricción a medida. Caracterización de mecanismos de desgaste (erosión, abrasión, impacto) por pulpas minerales, lodos abrasivos e hidrocarburos pesados. Selección y validación de aleaciones especiales, recubrimientos y cerámicos avanzados.',
+        target: 'Diseñadores y operadores de hidrociclones, tolvas, tuberías de relaves y equipos de molienda/chancado.',
+        benefits: 'Disminución de la tasa de recambio de componentes críticos y optimización de planes de mantenimiento preventivo y correctivo.',
+        equipment: 'Equipos de Evaluación Tribológica, Microscopía Óptica, Perfilometría de alta resolución.',
+        institute: 'INTEMA (UNMdP - CONICET).'
+      },
+      {
+        id: 'B.4',
+        category: 'B',
+        categoryName: 'Ciencia de Materiales, Corrosión e Integridad Estructural',
+        title: 'Simulación Computacional e Integridad de Grandes Activos',
+        objective: 'Determinar la vida útil remanente y evaluar la seguridad estructural de infraestructuras críticas sometidas a fatiga mecánica.',
+        description: 'Simulación numérica computacional avanzada mediante elementos finitos (FEA) para modelado de fatiga estructural, tensiones complejas y predicción mecánica de acueductos, soportes pesados, tanques de almacenamiento y componentes mayores.',
+        target: 'Gerencias de integridad de activos, jefaturas de ingeniería de plantas mineras, petroquímicas, hidroeléctricas y transporte de grandes caudales.',
+        benefits: 'Prevención de fallas estructurales catastróficas, optimización de diseño y justificación técnica para extensión segura de vida útil operativa.',
+        equipment: 'Sistemas de simulación computacional de alta performance, ensayos mecánicos y extensometría para validación experimental.',
+        institute: 'INTEMA - Facultad de Ingeniería (UNMdP - CONICET).'
+      },
+      {
+        id: 'C.1',
+        category: 'C',
+        categoryName: 'Electrónica, Automatización y Calidad Energética',
+        title: 'Diagnóstico Eléctrico, Automatización y Eficiencia Energética',
+        objective: 'Asegurar la estabilidad del suministro eléctrico, proteger los sistemas de control de procesos y optimizar la demanda de potencia en plantas industriales.',
+        description: 'Diagnósticos eléctricos integrales en plantas de alta demanda, mitigación de armónicos, análisis de perturbaciones de red, optimización de lazos de control automático e instrumentación industrial robusta para ambientes de alta exigencia.',
+        target: 'Plantas de procesamiento, concentradoras mineras, estaciones de bombeo y subestaciones de media y alta potencia.',
+        benefits: 'Mitigación de fallas en electrónica sensible, estabilización del proceso automatizado y reducción de penalizaciones tarifarias por factor de potencia y calidad de energía.',
+        equipment: 'Analizadores de Calidad de Energía, bancos de pruebas electrónicas e instrumentación de campo.',
+        institute: 'Instituto de Investigaciones Científicas y Tecnológicas en Electrónica (ICYTE - UNMdP - CONICET).'
+      },
+      {
+        id: 'D.1',
+        category: 'D',
+        categoryName: 'Análisis de datos para la optimización, mejora operativa y toma de decisiones',
+        title: 'Inteligencia de Datos, Modelización Predictiva y Optimización de Procesos',
+        objective: 'Transformar datos operacionales y logísticos en modelos predictivos y herramientas de optimización para anticipar fallas, mejorar la eficiencia y asistir la toma de decisiones.',
+        description: 'Integración y procesamiento de datos de sensores e históricos; modelos estadísticos y de aprendizaje automático (Machine Learning) para pronóstico de producción, detección de anomalías, estimación de variables no observables y tableros de decisión.',
+        target: 'Plantas concentradoras mineras, refinerías, plantas petroquímicas, estaciones de bombeo/compresión e instalaciones energéticas intensivas en datos.',
+        benefits: 'Reducción de costos operativos, anticipación de fallas y paradas no programadas, optimización de consumo energético y aprovechamiento del histórico de datos propios.',
+        equipment: 'Infraestructura de procesamiento de alto desempeño, plataformas de simulación y optimización, y sistemas de visualización de indicadores.',
+        institute: 'Grupo de Estadística y Aprendizaje con Datos (GEAD) – Depto. de Matemática – FCEyN – UNMdP.'
+      },
+      {
+        id: 'E.1',
+        category: 'E',
+        categoryName: 'Medio Ambiente Marino, Offshore y Fauna Marina',
+        title: 'Línea de Base Ambiental y Monitoreo de Mamíferos Marinos',
+        objective: 'Relevar la presencia, distribución, abundancia y uso de hábitat de mamíferos marinos en áreas de exploración y producción offshore.',
+        description: 'Campañas de relevamiento visual embarcado y aéreo, foto-identificación, análisis espacial y elaboración de líneas de base ambientales para Estudios de Impacto Ambiental (EsIA) en plataforma continental argentina.',
+        target: 'Operadoras offshore de Oil & Gas, consultoras ambientales y organismos reguladores.',
+        benefits: 'Cumplimiento estricto de estándares ambientales nacionales e internacionales para obtención de permisos exploratorios y operativos.',
+        equipment: 'Embarcaciones científicas, óptica de largo alcance, cámaras teleobjetivo y sistemas SIG.',
+        institute: 'Instituto de Investigaciones Marinas y Costeras (IIMyC - UNMdP - CONICET).'
+      },
+      {
+        id: 'E.2',
+        category: 'E',
+        categoryName: 'Medio Ambiente Marino, Offshore y Fauna Marina',
+        title: 'Monitoreo Acústico Pasivo (PAM) y Evaluación de Ruido Submarino',
+        objective: 'Detectar vocalizaciones de cetáceos y modelar/medir niveles de presión sonora generados por sísmica 2D/3D, hincado de pilotes y tráfico marítimo.',
+        description: 'Despliegue de hidrófonos autónomos y arreglos remolcados en tiempo real para detección acústica de fauna marina, caracterización del paisaje sonoro basal y mitigación de impacto acústico.',
+        target: 'Empresas de prospección sísmica, operadoras offshore, puertos y proyectos de infraestructura marítima.',
+        benefits: 'Operación segura con alertas tempranas de presencia de cetáceos, reducción de tiempos muertos y respaldo técnico auditado.',
+        equipment: 'Hidrófonos de banda ancha, sistemas PAM remolcados, grabadores autónomos y software bioacústico.',
+        institute: 'IIMyC (UNMdP - CONICET).'
+      },
+      {
+        id: 'E.3',
+        category: 'E',
+        categoryName: 'Medio Ambiente Marino, Offshore y Fauna Marina',
+        title: 'Evaluación de Impacto y Planes de Gestión Ambiental Offshore',
+        objective: 'Diseñar protocolos de mitigación, zonas de exclusión y planes de contingencia frente a operaciones hidrocarburíferas costa afuera.',
+        description: 'Asesoramiento científico especializado en interacción entre actividades offshore y megafauna marina, diseño de protocolos de arranque suave (soft-start) y planes de respuesta ante incidentes.',
+        target: 'Gerencias de HSE / Medio Ambiente de operadoras petroleras y consultoras de ingeniería ambiental.',
+        benefits: 'Minimización de riesgos ambientales y reputacionales con aval científico de referencia en el Atlántico Sudoccidental.',
+        equipment: 'Bases de datos históricas regionales, modelos de distribución de especies y herramientas de análisis de riesgo ecológico.',
+        institute: 'IIMyC (UNMdP - CONICET).'
+      },
+      {
+        id: 'E.4',
+        category: 'E',
+        categoryName: 'Medio Ambiente Marino, Offshore y Fauna Marina',
+        title: 'Provisión y Capacitación de Observadores de Fauna Marina (MMO / PAM)',
+        objective: 'Formar, certificar y proveer personal técnico calificado para el monitoreo a bordo durante campañas sísmicas y operaciones offshore.',
+        description: 'Capacitación técnica alineada con la Resolución 201/21 y estándares internacionales (JNCC) para Observadores de Mamíferos Marinos (MMO) y operadores PAM, incluyendo protocolos de reporte y mitigación a bordo.',
+        target: 'Contratistas sísmicos, operadoras offshore, empresas de servicios marítimos y consultoras.',
+        benefits: 'Disponibilidad de personal local altamente capacitado con conocimiento específico de la fauna del Mar Argentino.',
+        equipment: 'Aulas de simulación acústica, guías de identificación regional y protocolos estandarizados de reporte.',
+        institute: 'IIMyC (UNMdP - CONICET).'
+      },
+      {
+        id: 'E.5',
+        category: 'E',
+        categoryName: 'Medio Ambiente Marino, Offshore y Fauna Marina',
+        title: 'Estudios de Ecotoxicología y Bioacumulación en Fauna Marina',
+        objective: 'Evaluar la presencia de hidrocarburos, metales pesados y contaminantes emergentes en tejidos y biomarcadores de organismos marinos.',
+        description: 'Análisis de biomarcadores bioquímicos, niveles de metales traza, compuestos orgánicos persistentes e hidrocarburos aromáticos policíclicos (PAHs) en fauna marina como indicadores de salud ecosistémica.',
+        target: 'Operadoras offshore, terminales portuarias, refinerías costeras y autoridades ambientales.',
+        benefits: 'Diagnóstico temprano de exposición a contaminantes y trazabilidad ambiental objetiva en áreas de influencia operativa.',
+        equipment: 'Laboratorios de ecotoxicología, espectrofotometría, cromatografía y análisis de biomarcadores.',
+        institute: 'IIMyC (UNMdP - CONICET).'
+      }
+    ];
+
+    let selectedCategory = 'ALL';
+    let selectedPackage = new Set();
+
+    function getCatBadgeStyle(cat) {
+      const map = {
+        A: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+        B: 'bg-amber-50 text-amber-800 border-amber-200',
+        C: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        D: 'bg-purple-50 text-purple-800 border-purple-200',
+        E: 'bg-teal-50 text-teal-800 border-teal-200'
+      };
+      return map[cat] || 'bg-slate-100 text-slate-800 border-slate-200';
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCategory === cat.id;
+        return `
+          <button
+            onclick="setCategory('${cat.id}')"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg transition border ${
+              active
+                ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
+                : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
+            }">
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(catId) {
+      selectedCategory = catId;
+      renderCategoryFilters();
+      renderServices();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderServices();
+    }
+
+    function resetAllFilters() {
+      selectedCategory = 'ALL';
+      document.getElementById('search-input').value = '';
+      renderCategoryFilters();
+      renderServices();
+    }
+
+    function renderServices() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      document.getElementById('clear-search').classList.toggle('hidden', query.length === 0);
+
+      const filtered = SERVICES.filter(s => {
+        const matchesCat = selectedCategory === 'ALL' || s.category === selectedCategory;
+        const text = `${s.id} ${s.title} ${s.categoryName} ${s.objective} ${s.description} ${s.equipment} ${s.institute} ${s.target}`.toLowerCase();
+        const matchesQuery = !query || text.includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      const grid = document.getElementById('services-grid');
+      const empty = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+
+      countEl.textContent = `Mostrando ${filtered.length} de ${SERVICES.length} servicios tecnológicos`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(s => {
+        const isSelected = selectedPackage.has(s.id);
+        return `
+          <article class="bg-white rounded-2xl border ${isSelected ? 'border-amber-500 ring-2 ring-amber-400/40' : 'border-slate-200'} shadow-sm hover:shadow-md transition flex flex-col justify-between p-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-md border ${getCatBadgeStyle(s.category)}">
+                  <span>${s.id}</span>
+                  <span>•</span>
+                  <span>Cat. ${s.category}</span>
+                </span>
+                <button
+                  onclick="togglePackage('${s.id}')"
+                  class="text-xs font-bold px-2.5 py-1 rounded-md transition border ${
+                    isSelected
+                      ? 'bg-amber-500 text-slate-950 border-amber-500'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }">
+                  ${isSelected ? '✓ Seleccionado' : '+ Sumar a consulta'}
+                </button>
+              </div>
+
+              <h3 class="text-base font-extrabold text-slate-900 leading-snug mb-2">
+                ${s.title}
+              </h3>
+
+              <p class="text-xs text-slate-600 leading-relaxed line-clamp-3 mb-3">
+                ${s.objective}
+              </p>
+
+              <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-100 mb-4">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Área / Instituto</p>
+                <p class="text-xs font-medium text-slate-800 mt-0.5">${s.institute}</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button
+                onclick="openDetailModal('${s.id}')"
+                class="text-xs font-bold text-[#0B2545] hover:text-blue-700 hover:underline">
+                Ver ficha técnica completa →
+              </button>
+              <button
+                onclick="directInquireSingle('${s.id}')"
+                class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg transition">
+                Consultar
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDetailModal(serviceId) {
+      const s = SERVICES.find(item => item.id === serviceId);
+      if (!s) return;
+      const isSelected = selectedPackage.has(s.id);
+
+      const content = document.getElementById('detail-modal-content');
+      content.innerHTML = `
+        <div class="bg-[#0B2545] text-white px-6 py-5 flex items-start justify-between gap-4 rounded-t-2xl">
+          <div>
+            <span class="inline-block bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs font-bold px-2.5 py-0.5 rounded-md mb-2">
+              Servicio ${s.id} • ${s.categoryName}
+            </span>
+            <h3 class="text-xl font-extrabold leading-snug">${s.title}</h3>
+          </div>
+          <button onclick="closeDetailModal()" class="text-slate-300 hover:text-white text-xl font-bold px-2">✕</button>
+        </div>
+
+        <div class="p-6 space-y-4 text-sm text-slate-700">
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">🎯 Objetivo</h4>
+            <p class="leading-relaxed text-slate-800 font-medium">${s.objective}</p>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">🔬 Descripción Técnica</h4>
+            <p class="leading-relaxed">${s.description}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">🏭 Público Destinatario</h4>
+              <p class="text-xs leading-relaxed text-slate-700">${s.target}</p>
+            </div>
+            <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200/70">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1">✅ Beneficios / Modalidades</h4>
+              <p class="text-xs leading-relaxed text-slate-700">${s.benefits}</p>
+            </div>
+          </div>
+
+          ${s.protocol ? `
+            <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-1">📋 Protocolo de Toma y Envío de Muestras</h4>
+              <p class="text-xs leading-relaxed text-amber-950">${s.protocol}</p>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">⚙️ Equipamiento Asociado</h4>
+              <p class="text-xs leading-relaxed text-slate-700">${s.equipment}</p>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">🏛️ Área Responsable</h4>
+              <p class="text-xs leading-relaxed font-semibold text-slate-900">${s.institute}</p>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              onclick="togglePackage('${s.id}'); openDetailModal('${s.id}');"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold border transition ${
+                isSelected
+                  ? 'bg-amber-500 text-slate-950 border-amber-500'
+                  : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200'
+              }">
+              ${isSelected ? '✓ Incluido en tu consulta' : '+ Agregar al paquete de consulta'}
+            </button>
+
+            <button
+              onclick="closeDetailModal(); directInquireSingle('${s.id}');"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0B2545] hover:bg-blue-900 text-white shadow transition">
+              Solicitar Vinculación / Presupuesto →
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function togglePackage(serviceId) {
+      if (selectedPackage.has(serviceId)) {
+        selectedPackage.delete(serviceId);
+      } else {
+        selectedPackage.add(serviceId);
+      }
+      updateBadge();
+      renderServices();
+    }
+
+    function updateBadge() {
+      document.getElementById('pkg-badge').textContent = selectedPackage.size;
+    }
+
+    function directInquireSingle(serviceId) {
+      selectedPackage.add(serviceId);
+      updateBadge();
+      renderServices();
+      openPackageModal();
+    }
+
+    function clearPackage() {
+      selectedPackage.clear();
+      updateBadge();
+      renderServices();
+      renderPackageModalList();
+    }
+
+    function openPackageModal() {
+      renderPackageModalList();
+      document.getElementById('action-feedback').classList.add('hidden');
+      document.getElementById('package-modal').classList.remove('hidden');
+    }
+
+    function closePackageModal() {
+      document.getElementById('package-modal').classList.add('hidden');
+    }
+
+    function renderPackageModalList() {
+      const listEl = document.getElementById('selected-services-list');
+      const countEl = document.getElementById('modal-pkg-count');
+      countEl.textContent = selectedPackage.size;
+
+      if (selectedPackage.size === 0) {
+        listEl.innerHTML = `
+          <div class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center">
+            No seleccionaste servicios específicos aún. Podés enviar igual una consulta general o sumar servicios desde el catálogo.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = Array.from(selectedPackage).map(id => {
+        const s = SERVICES.find(item => item.id === id);
+        if (!s) return '';
+        return `
+          <div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <div>
+              <span class="inline-block bg-[#0B2545] text-white text-[11px] font-bold px-2 py-0.5 rounded mr-1.5">${s.id}</span>
+              <span class="text-xs font-bold text-slate-900">${s.title}</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">${s.institute}</p>
+            </div>
+            <button onclick="togglePackage('${s.id}'); renderPackageModalList();" class="text-slate-400 hover:text-rose-600 text-sm font-bold px-1" title="Quitar">🗑️</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildInquiryPayload() {
+      const company = document.getElementById('client-company').value.trim();
+      const contact = document.getElementById('client-name').value.trim();
+      const notes = document.getElementById('client-notes').value.trim();
+
+      const servicesLines = selectedPackage.size > 0
+        ? Array.from(selectedPackage).map(id => {
+            const s = SERVICES.find(item => item.id === id);
+            return s ? `- [${s.id}] ${s.title} (${s.institute})` : '';
+          }).filter(Boolean).join('\n')
+        : '- Consulta general sobre capacidades tecnológicas UNMdP / CONICET';
+
+      const subject = company
+        ? `Consulta Técnica UNMdP - ${company}`
+        : 'Consulta Técnica - Portafolio Minería + Oil & Gas (UNMdP)';
+
+      let body = `Estimado Dr. Fernando Graña / Equipo SVTT UNMdP,\n\nMe comunico a partir del Portafolio de Servicios Tecnológicos (Minería + Oil & Gas) para solicitar información y coordinar una reunión técnica sobre los siguientes servicios:\n\n${servicesLines}\n`;
+
+      if (company || contact) {
+        body += `\nDatos de contacto:\n`;
+        if (company) body += `- Empresa / Operadora: ${company}\n`;
+        if (contact) body += `- Contacto: ${contact}\n`;
+      }
+
+      if (notes) {
+        body += `\nDetalle de la necesidad / proyecto:\n${notes}\n`;
+      }
+
+      body += `\nQuedo a disposición para coordinar una instancia técnica bajo acuerdo de confidencialidad.\nSaludos cordiales.`;
+
+      return { subject, body };
+    }
+
+    function showFeedback(msg) {
+      const el = document.getElementById('action-feedback');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function copyInquiryText() {
+      const { subject, body } = buildInquiryPayload();
+      const fullText = `Para: svtt@mdp.edu.ar\nAsunto: ${subject}\n\n${body}`;
+      navigator.clipboard.writeText(fullText).then(() => {
+        showFeedback('✓ Texto copiado al portapapeles (listo para pegar en cualquier correo).');
+      });
+    }
+
+    function sendViaGmail() {
+      const { subject, body } = buildInquiryPayload();
+      navigator.clipboard?.writeText(`Asunto: ${subject}\n\n${body}`).catch(() => {});
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent('svtt@mdp.edu.ar')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+      showFeedback('✓ Abriendo Gmail Web en una nueva pestaña (y texto copiado al portapapeles).');
+    }
+
+    function sendViaMailto() {
+      const { subject, body } = buildInquiryPayload();
+      navigator.clipboard?.writeText(`Para: svtt@mdp.edu.ar\nAsunto: ${subject}\n\n${body}`).catch(() => {});
+      const mailtoUrl = `mailto:svtt@mdp.edu.ar?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+      showFeedback('✓ Abriendo tu aplicación de correo (y texto copiado por si no tenés una app configurada).');
+    }
+
+    function sendViaWhatsApp() {
+      const { body } = buildInquiryPayload();
+      const waUrl = `https://wa.me/5492235251699?text=${encodeURIComponent(body)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showFeedback('✓ Abriendo WhatsApp con el mensaje pre-redactado.');
+    }
+
+    // Cerrar modales con Escape o clic fuera
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closePackageModal();
+      }
+    });
+
+    document.getElementById('detail-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-modal') closeDetailModal();
+    });
+
+    document.getElementById('package-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'package-modal') closePackageModal();
+    });
+
+    // Inicialización
+    renderCategoryFilters();
+    renderServices();
+  </script>
+</body>
+</html>
